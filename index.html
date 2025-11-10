@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>नाम जप काउंटर</title>
+<style>
+  body{font-family:sans-serif;text-align:center;padding:18px;background:#fff9ea}
+  select{padding:10px;font-size:18px;margin-top:10px}
+  .circle{width:180px;height:180px;border-radius:50%;background:#ffdd99;display:flex;align-items:center;justify-content:center;margin:20px auto;font-size:42px;border:3px solid #333;cursor:pointer}
+  .controls{margin-top:12px}
+  button{padding:8px 12px;margin:6px;border-radius:6px;border:none;background:#4b6cff;color:#fff;cursor:pointer}
+  .donate{display:inline-block;padding:10px 16px;background:#ff9800;color:#fff;border-radius:8px;text-decoration:none;margin-top:10px}
+  footer{margin-top:18px;font-size:13px;color:#666}
+</style>
+<!-- AdSense script placeholder (replace with your code after AdSense approval) -->
+<!-- <script data-ad-client="ca-pub-XXXXXXXXXXXX" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script> -->
+</head>
+<body>
+
+<h2>नाम जप काउंटर</h2>
+
+<select id="godSelect" onchange="loadCount()">
+  <option>राधा</option>
+  <option>राम</option>
+  <option>हरे कृष्ण</option>
+  <option>ॐ</option>
+  <option>ॐ भगवते वासुदेवाय</option>
+</select>
+
+<div id="circle" class="circle">0</div>
+
+<div class="controls">
+  <button onclick="resetCount()">🔁 रीसेट</button>
+  <button onclick="showMonthly()">📅 मासिक रिकॉर्ड</button>
+</div>
+
+<!-- Donation UPI link (replace UPI ID) -->
+<div>
+  <a class="donate" id="donateBtn" href="upi://pay?pa=your-upi-id@bank&pn=Donation&cu=INR">🙏 Donate (UPI)</a>
+</div>
+
+<!-- Example Ad placement (will show only after AdSense approval) -->
+<!-- <div style="margin-top:12px">
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXX" data-ad-slot="YYYYYYYYY" data-ad-format="auto"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div> -->
+
+<footer>
+  <a href="/privacy.html">Privacy Policy</a> • Site is static & stores counts locally
+</footer>
+
+<script>
+  let currentGod = document.getElementById("godSelect").value;
+  const circle = document.getElementById("circle");
+  const today = new Date().toISOString().slice(0,10); // YYYY-MM-DD
+  const monthKey = new Date().toISOString().slice(0,7); // YYYY-MM
+
+  circle.addEventListener("click", increase);
+  circle.addEventListener("touchstart", function(e){ e.preventDefault(); increase(); });
+
+  function loadCount(){
+    currentGod = document.getElementById("godSelect").value;
+    const v = localStorage.getItem(currentGod + "::" + today) || '0';
+    circle.innerText = v;
+  }
+
+  function increase(e){
+    if(e && e.preventDefault) e.preventDefault();
+    const key = currentGod + "::" + today;
+    const old = Number(localStorage.getItem(key) || 0);
+    const nv = old + 1;
+    localStorage.setItem(key, String(nv));
+    // monthly aggregate
+    const mk = currentGod + "::month::" + monthKey;
+    localStorage.setItem(mk, String(Number(localStorage.getItem(mk) || 0) + 1));
+    circle.innerText = nv;
+  }
+
+  function resetCount(){
+    if(!confirm('क्या तुम सच में रीसेट करना चाहते हो?')) return;
+    localStorage.removeItem(currentGod + "::" + today);
+    // optional: remove monthly also or set zero
+    circle.innerText = 0;
+  }
+
+  function showMonthly(){
+    const mk = currentGod + "::month::" + monthKey;
+    const val = localStorage.getItem(mk) || '0';
+    alert(currentGod + " — " + monthKey + " : " + val);
+  }
+
+  // Set UPI link target (if user wants to support) - replace UPI ID
+  const donateBtn = document.getElementById('donateBtn');
+  // Example: donateBtn.href = 'upi://pay?pa=your-upi-id@bank&pn=NaamJaap&cu=INR';
+
+  loadCount();
+</script>
+
+</body>
+</html>
